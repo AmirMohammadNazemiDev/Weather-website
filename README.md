@@ -1,271 +1,107 @@
-# 🌤️ Weather Website
+# Weather Website
 
-A modern, responsive weather application built with **React**, **JavaScript**, and **Tailwind CSS**.
+A responsive, glassmorphism weather app built with React, Tailwind CSS, and the Open-Meteo API.
 
-This project fetches real-time weather data using the **Open-Meteo API**, supports city search, and features dynamic backgrounds and weather-specific icons with a clean glassmorphism-inspired UI.
+Search for any city (or jump between popular ones) to see live temperature and sky conditions over dynamic weather backgrounds that crossfade smoothly as conditions change. No API key is needed.
 
-<br>
+<p align="center">
+  <img
+    src="./public/screenshot/screenshot.jpg"
+    alt="Weather Website mobile interface showing live weather in Tehran"
+    width="340"
+  />
+</p>
 
-## 📸 Screenshot
+## What It Does
 
-![Weather App Screenshot](./public/screenshot/screenshot.jpg)
+- **City search & quick picks** — Search any city worldwide or switch instantly between quick-access city pills.
+- **Dynamic weather atmosphere** — Backgrounds, ambient glows, and Meteocons icons adapt to clear, cloudy, rainy, snowy, stormy, and windy/foggy weather with smooth crossfade transitions.
+- **Liquid-glass UI** — Frosted glass surfaces with subtle highlights, contrast-safe overlays, and fluid animations that respect `prefers-reduced-motion`.
+- **Mobile-first responsive layout** — Built around `dvh` sizing, safe-area insets, fluid typography, and comfortable touch targets from small phones to desktop screens.
+- **Fast & resilient fetching** — In-memory TTL caching for geocoding and weather responses, automatic request cancellation via `AbortController` to prevent race conditions, background image preloading, and clear inline error messages.
+- **Lightweight assets** — Compressed WebP backgrounds and SVG weather icons.
 
-<br>
+## Tech Stack
 
-## ✨ Features
+- **React 19** (with React Compiler)
+- **Vite 8**
+- **Tailwind CSS 4**
+- **Open-Meteo** (Geocoding & Forecast APIs)
+- **Meteocons** (`@meteocons/svg`)
+- **Oxlint**
 
-- 🔎 Search weather by city name
-- 🌡️ Display current temperature
-- 🌤️ Show current weather condition
-- 🌍 Display city and country
-- 🎨 Dynamic background based on weather condition
-- ☁️ Weather-specific icons
-- ⏳ Animated loading screen
-- 🧊 Glassmorphism / iOS-inspired interface
-- 📱 Mobile-first responsive design
-- ⚡ Real-time data from Open-Meteo (no API key required)
-- 🧩 Clean separation of UI components, services, and utilities
-
-<br>
-
-## 🛠️ Tech Stack
-
-| Technology       | Description                          |
-|------------------|--------------------------------------|
-| **React**        | UI library                           |
-| **JavaScript**   | Programming language                 |
-| **Tailwind CSS** | Utility-first CSS framework          |
-| **Vite**         | Build tool & development server      |
-| **Open-Meteo**   | Weather & Geocoding API              |
-| **Meteocons**    | Weather icons                        |
-
-<br>
-
-## 🏗️ Architecture
-
-```
-App
- └── WeatherContent
-      ├── SearchBar
-      ├── Loading
-      └── WeatherCard
-```
-
-### Components
-
-| File                  | Responsibility                              |
-|-----------------------|---------------------------------------------|
-| `SearchBar.jsx`       | City search input and form submission       |
-| `WeatherCard.jsx`     | Displays current weather information        |
-| `WeatherContent.jsx`  | Manages weather state and application flow  |
-| `Loading.jsx`         | Weather loading animation                   |
-
-### Hooks
-
-| File              | Responsibility                                                |
-|-------------------|---------------------------------------------------------------|
-| `useWeather.js`   | Manages weather state, request cancellation, and image preload|
-
-### Services
-
-| File                   | Responsibility                              |
-|------------------------|---------------------------------------------|
-| `geocodingService.js`  | Converts city name → latitude & longitude   |
-| `weatherService.js`    | Fetches current weather data                |
-
-### Utils
-
-| File                   | Responsibility                              |
-|------------------------|---------------------------------------------|
-| `weatherConditions.js` | Maps Open-Meteo weather codes to conditions |
-
-<br>
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 Weather-website/
-│
 ├── public/
 │   ├── favicon.svg
 │   └── screenshot/
 │       └── screenshot.jpg
-│
 ├── src/
+│   ├── assets/images/        # WebP weather backgrounds (clear, cloudy, rainy, snowy, stormy, windy)
 │   ├── components/
-│   │   ├── SearchBar.jsx
-│   │   ├── WeatherCard.jsx
-│   │   ├── WeatherContent.jsx
-│   │   └── Loading.jsx
-│   │
+│   │   ├── SearchBar.jsx     # Glass search input with clear & loading states
+│   │   ├── WeatherCard.jsx   # Main glass card with temperature & condition pill
+│   │   ├── WeatherContent.jsx# Background crossfade, quick cities, errors & layout
+│   │   └── Loading.jsx       # Frosted loading modal with cycling weather icons
 │   ├── hooks/
-│   │   └── useWeather.js
-│   │
+│   │   └── useWeather.js     # Fetch lifecycle, AbortController, image preload & state
 │   ├── services/
-│   │   ├── geocodingService.js
-│   │   └── weatherService.js
-│   │
+│   │   ├── geocodingService.js # City name → coordinates (with 30-min cache)
+│   │   └── weatherService.js   # Coordinates → live weather (with 5-min cache)
 │   ├── utils/
-│   │   └── weatherConditions.js
-│   │
-│   ├── assets/
-│   │   └── images/
-│   │       ├── clear.webp
-│   │       ├── cloudy.webp
-│   │       ├── rainy.webp
-│   │       ├── snowy.webp
-│   │       ├── stormy.webp
-│   │       └── windy.webp
-│   │
+│   │   └── weatherConditions.js # WMO weather code mapping, icons & visual themes
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
-│
 ├── index.html
 ├── package.json
-├── vite.config.js
-└── README.md
+└── vite.config.js
 ```
 
-<br>
+On load, the app fetches current weather for **Tehran** by default:
 
-## 🔄 Data Flow
+`SearchBar / Quick City` → `useWeather` → `searchCity()` → `getWeather()` → `getWeatherConditionData()` → `WeatherCard`
 
-```text
-User enters city name
-        ↓
-    SearchBar
-        ↓
-   searchCity()
-        ↓
-Latitude + Longitude
-        ↓
-   getWeather()
-        ↓
-Temperature + Weather Code
-        ↓
-getWeatherCondition()
-        ↓
-  Weather Condition
-        ↓
-   WeatherCard
-```
+## Getting Started
 
-> The application loads **Tehran** weather by default on startup.
-
-<br>
-
-## 🌐 APIs
-
-### Open-Meteo Geocoding API
-
-Converts a city name into geographic coordinates.
-
-```
-https://geocoding-api.open-meteo.com/v1/search
-```
-
-### Open-Meteo Weather API
-
-Retrieves current weather data for given coordinates.
-
-```
-https://api.open-meteo.com/v1/forecast
-```
-
-> **Note:** No API key is required.
-
-<br>
-
-## 🎨 UI & Design
-
-The interface follows a modern **glassmorphism** style with:
-
-- Transparent glass surfaces
-- Background blur effects
-- Soft shadows
-- Rounded corners
-- Dynamic weather-based backgrounds
-- Weather-specific icons
-- Clear and large typography
-- Mobile-first responsive layout
-
-The main background automatically changes according to the current weather condition.
-
-<br>
-
-## ⚙️ Installation & Setup
-
-### 1. Clone the repository
+Make sure you have Node.js installed, then clone and run locally:
 
 ```bash
 git clone https://github.com/AmirMohammadNazemiDev/Weather-website.git
-```
-
-### 2. Navigate to the project folder
-
-```bash
 cd Weather-website
-```
-
-### 3. Install dependencies
-
-```bash
 npm install
-```
-
-### 4. Start the development server
-
-```bash
 npm run dev
 ```
 
-The app will be available at the local URL provided by Vite (usually `http://localhost:5173`).
+Vite will print the local URL in your terminal (usually `http://localhost:5173`).
 
-<br>
+### Available Scripts
 
-## 📦 Production Build
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Build the production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run Oxlint checks across the codebase |
 
-### Build for production
+## APIs Used
 
-```bash
-npm run build
-```
+Both endpoints come from [Open-Meteo](https://open-meteo.com/) and work without authentication:
 
-### Preview the production build
+- **Geocoding:** `https://geocoding-api.open-meteo.com/v1/search`
+- **Current Weather:** `https://api.open-meteo.com/v1/forecast`
 
-```bash
-npm run preview
-```
+## Planned Improvements
 
-<br>
+- [ ] Hourly and multi-day forecast
+- [ ] °C / °F temperature unit toggle
+- [ ] Extra details (humidity, wind speed, feels-like, sunrise/sunset)
+- [ ] Browser geolocation ("Use my location")
+- [ ] City search autocomplete suggestions
+- [ ] Day & night visual themes
 
-## 🔮 Future Improvements
+## License
 
-- [ ] Multi-day weather forecast
-- [ ] Celsius / Fahrenheit unit switching
-- [ ] Wind speed and direction
-- [ ] Humidity information
-- [ ] Sunrise & sunset times
-- [ ] User geolocation support
-- [ ] City search suggestions / autocomplete
-- [ ] Day / night weather states
-- [ ] Better internationalization (i18n)
-
-<br>
-
-## 📄 License
-
-This project was created for **learning** and **portfolio** purposes.
-
-Feel free to use it, modify it, or take inspiration from it.
-
-<br>
-
----
-
-<div align="center">
-
-**Made with ❤️ by [AmirMohammadNazemiDev](https://github.com/AmirMohammadNazemiDev)**
-
-</div>
+Built as a personal learning and portfolio project by [AmirMohammadNazemiDev](https://github.com/AmirMohammadNazemiDev). Feel free to explore, fork, or adapt it.

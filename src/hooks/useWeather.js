@@ -49,10 +49,24 @@ const fetchCityWeather = async (city, signal) => {
 };
 
 export function useWeather(initialCity = DEFAULT_CITY) {
-  const [weather, setWeather] = useState(null);
+  const [weatherState, setWeatherState] = useState({
+    current: null,
+    previousBackground: null,
+  });
   const [loading, setLoading] = useState(Boolean(initialCity));
   const [error, setError] = useState("");
   const abortControllerRef = useRef(null);
+
+  const commitWeather = (nextWeather) => {
+    setWeatherState((prev) => ({
+      current: nextWeather,
+      previousBackground:
+        prev.current &&
+        prev.current.condition.background !== nextWeather.condition.background
+          ? prev.current.condition.background
+          : prev.previousBackground,
+    }));
+  };
 
   const searchWeather = async (city) => {
     abortControllerRef.current?.abort();
@@ -64,8 +78,11 @@ export function useWeather(initialCity = DEFAULT_CITY) {
 
     try {
       const nextWeather = await fetchCityWeather(city, controller.signal);
-      if (abortControllerRef.current === controller && !controller.signal.aborted) {
-        setWeather(nextWeather);
+      if (
+        abortControllerRef.current === controller &&
+        !controller.signal.aborted
+      ) {
+        commitWeather(nextWeather);
       }
     } catch (err) {
       if (err?.name === "AbortError") {
@@ -76,7 +93,10 @@ export function useWeather(initialCity = DEFAULT_CITY) {
         setError(getErrorMessage(err));
       }
     } finally {
-      if (abortControllerRef.current === controller && !controller.signal.aborted) {
+      if (
+        abortControllerRef.current === controller &&
+        !controller.signal.aborted
+      ) {
         setLoading(false);
       }
     }
@@ -93,8 +113,11 @@ export function useWeather(initialCity = DEFAULT_CITY) {
 
     fetchCityWeather(initialCity, controller.signal)
       .then((nextWeather) => {
-        if (abortControllerRef.current === controller && !controller.signal.aborted) {
-          setWeather(nextWeather);
+        if (
+          abortControllerRef.current === controller &&
+          !controller.signal.aborted
+        ) {
+          commitWeather(nextWeather);
           setError("");
         }
       })
@@ -108,7 +131,10 @@ export function useWeather(initialCity = DEFAULT_CITY) {
         }
       })
       .finally(() => {
-        if (abortControllerRef.current === controller && !controller.signal.aborted) {
+        if (
+          abortControllerRef.current === controller &&
+          !controller.signal.aborted
+        ) {
           setLoading(false);
         }
       });
@@ -121,7 +147,8 @@ export function useWeather(initialCity = DEFAULT_CITY) {
   const clearError = () => setError("");
 
   return {
-    weather,
+    weather: weatherState.current,
+    previousBackground: weatherState.previousBackground,
     loading,
     error,
     searchWeather,

@@ -1,9 +1,9 @@
-import clearBackground from "../assets/images/clear.png";
-import cloudyBackground from "../assets/images/cloudy.png";
-import rainyBackground from "../assets/images/rainy.png";
-import snowyBackground from "../assets/images/snowy.png";
-import stormyBackground from "../assets/images/stormy.png";
-import windyBackground from "../assets/images/windy.png";
+import clearBackground from "../assets/images/clear.webp";
+import cloudyBackground from "../assets/images/cloudy.webp";
+import rainyBackground from "../assets/images/rainy.webp";
+import snowyBackground from "../assets/images/snowy.webp";
+import stormyBackground from "../assets/images/stormy.webp";
+import windyBackground from "../assets/images/windy.webp";
 
 import clearIcon from "@meteocons/svg/fill/clear-day.svg";
 import cloudyIcon from "@meteocons/svg/fill/cloudy.svg";
@@ -18,31 +18,26 @@ export const weatherConditions = {
     background: clearBackground,
     icon: clearIcon,
   },
-
   cloudy: {
     name: "Cloudy",
     background: cloudyBackground,
     icon: cloudyIcon,
   },
-
   rainy: {
     name: "Rainy",
     background: rainyBackground,
     icon: rainyIcon,
   },
-
   snowy: {
     name: "Snowy",
     background: snowyBackground,
     icon: snowyIcon,
   },
-
   stormy: {
     name: "Stormy",
     background: stormyBackground,
     icon: stormyIcon,
   },
-
   windy: {
     name: "Windy",
     background: windyBackground,
@@ -50,9 +45,15 @@ export const weatherConditions = {
   },
 };
 
-
+export const weatherIcons = Object.values(weatherConditions).map(
+  (condition) => condition.icon
+);
 
 export const getWeatherCondition = (weatherCode) => {
+  if (typeof weatherCode !== "number" || Number.isNaN(weatherCode)) {
+    return "clear";
+  }
+
   if (weatherCode === 0) {
     return "clear";
   }
@@ -61,11 +62,21 @@ export const getWeatherCondition = (weatherCode) => {
     return "cloudy";
   }
 
-  if (weatherCode >= 51 && weatherCode <= 67) {
+  if (weatherCode >= 45 && weatherCode <= 48) {
+    return "windy";
+  }
+
+  if (
+    (weatherCode >= 51 && weatherCode <= 67) ||
+    (weatherCode >= 80 && weatherCode <= 82)
+  ) {
     return "rainy";
   }
 
-  if (weatherCode >= 71 && weatherCode <= 77) {
+  if (
+    (weatherCode >= 71 && weatherCode <= 77) ||
+    (weatherCode >= 85 && weatherCode <= 86)
+  ) {
     return "snowy";
   }
 
@@ -73,9 +84,8 @@ export const getWeatherCondition = (weatherCode) => {
     return "stormy";
   }
 
-  if (weatherCode >= 45 && weatherCode <= 48) {
-    return "windy";
-  }
-
   return "clear";
 };
+
+export const getWeatherConditionData = (weatherCode) =>
+  weatherConditions[getWeatherCondition(weatherCode)];

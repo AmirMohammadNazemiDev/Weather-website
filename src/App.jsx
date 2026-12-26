@@ -1,12 +1,7 @@
-import WeatherContent from "./components/WeatherContent"
+import WeatherContent from "./components/WeatherContent";
 
 function App() {
-
-  return (
-    <div>
-      <WeatherContent/>
-    </div>
-  )
+  return <WeatherContent />;
 }
 
-export default App
+export default App;

@@ -60,6 +60,12 @@ App
 | `WeatherContent.jsx`  | Manages weather state and application flow  |
 | `Loading.jsx`         | Weather loading animation                   |
 
+### Hooks
+
+| File              | Responsibility                                                |
+|-------------------|---------------------------------------------------------------|
+| `useWeather.js`   | Manages weather state, request cancellation, and image preload|
+
 ### Services
 
 | File                   | Responsibility                              |
@@ -81,6 +87,7 @@ App
 Weather-website/
 │
 ├── public/
+│   ├── favicon.svg
 │   └── screenshot/
 │       └── screenshot.jpg
 │
@@ -91,6 +98,9 @@ Weather-website/
 │   │   ├── WeatherContent.jsx
 │   │   └── Loading.jsx
 │   │
+│   ├── hooks/
+│   │   └── useWeather.js
+│   │
 │   ├── services/
 │   │   ├── geocodingService.js
 │   │   └── weatherService.js
@@ -100,16 +110,18 @@ Weather-website/
 │   │
 │   ├── assets/
 │   │   └── images/
-│   │       ├── clear.png
-│   │       ├── cloudy.png
-│   │       ├── rainy.png
-│   │       ├── snowy.png
-│   │       ├── stormy.png
-│   │       └── windy.png
+│   │       ├── clear.webp
+│   │       ├── cloudy.webp
+│   │       ├── rainy.webp
+│   │       ├── snowy.webp
+│   │       ├── stormy.webp
+│   │       └── windy.webp
 │   │
 │   ├── App.jsx
+│   ├── index.css
 │   └── main.jsx
 │
+├── index.html
 ├── package.json
 ├── vite.config.js
 └── README.md

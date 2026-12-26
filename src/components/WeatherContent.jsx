@@ -1,83 +1,53 @@
-import { useEffect, useState } from "react";
 import SearchBar from "./SearchBar";
 import WeatherCard from "./WeatherCard";
 import Loading from "./Loading";
-
-import { searchCity } from "../services/geocodingService";
-import { getWeather } from "../services/weatherService";
-
-import {
-  weatherConditions,
-  getWeatherCondition,
-} from "../utils/weatherConditions";
+import { useWeather } from "../hooks/useWeather";
 
 function WeatherContent() {
-  const [weather, setWeather] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSearch = async (city) => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const cityData = await searchCity(city);
-
-      const weatherData = await getWeather(
-        cityData.latitude,
-        cityData.longitude
-      );
-
-      const conditionKey = getWeatherCondition(
-        weatherData.weatherCode
-      );
-
-      const condition = weatherConditions[conditionKey];
-
-      setWeather({
-        city: cityData.name,
-        country: cityData.country,
-        temperature: weatherData.temperature,
-        weatherCode: weatherData.weatherCode,
-        condition,
-      });
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    handleSearch("Tehran");
-  }, []);
+  const { weather, loading, error, searchWeather, clearError } =
+    useWeather("Tehran");
 
   return (
-  <>
-    <main
-      className={`min-h-screen w-full bg-cover bg-center bg-no-repeat px-5 py-8 text-white transition-all duration-300 ${
-        loading ? "blur-[4px]" : ""
-      }`}
-      style={{
-        backgroundImage: weather
-          ? `url(${weather.condition.background})`
-          : "none",
-      }}
-    >
-      <div className="mx-auto w-full max-w-sm pt-16">
+    <>
+      <main
+        className={`min-h-screen w-full bg-slate-900 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 bg-cover bg-center bg-no-repeat px-5 py-8 text-white transition-all duration-300 ${
+          loading ? "blur-[4px]" : ""
+        }`}
+        style={{
+          backgroundImage: weather
+            ? `url(${weather.condition.background})`
+            : undefined,
+        }}
+      >
+        <div className="mx-auto w-full max-w-sm pt-16">
+          <SearchBar onSearch={searchWeather} isLoading={loading} />
 
-        <SearchBar onSearch={handleSearch} />
+          {error && (
+            <div
+              role="alert"
+              className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-300/30 bg-red-500/20 px-4 py-3 text-sm text-white shadow-lg backdrop-blur-md"
+            >
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={clearError}
+                aria-label="Dismiss error"
+                className="cursor-pointer rounded-lg px-2 py-0.5 text-white/80 transition hover:bg-white/15 hover:text-white"
+              >
+                ×
+              </button>
+            </div>
+          )}
 
-        <div className="mt-14">
-          <WeatherCard weather={weather} />
+          <div className="mt-14">
+            <WeatherCard weather={weather} />
+          </div>
         </div>
+      </main>
 
-      </div>
-    </main>
-
-    {loading && <Loading />}
-  </>
-);
+      {loading && <Loading />}
+    </>
+  );
 }
 
 export default WeatherContent;
